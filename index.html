@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>پنل مطالعه دانش‌آموز</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0c1e;--surface:#1a1530;--card:#221d3a;--border:#2e2850;
+  --a1:#7c5ff5;--a2:#5b9af8;--a3:#c084fc;
+  --text:#e8e2ff;--muted:#8b82b0;
+  --ok:#34d399;--warn:#fbbf24;--err:#f87171;
+  --r:12px;
+}
+body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--a1);border-radius:3px}
+input,select,textarea{font-family:inherit;outline:none;transition:border .2s}
+button{font-family:inherit;cursor:pointer;transition:all .18s}
+
+/* ── LOGIN ── */
+#login{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 40% 60%,#1a0d5e,#0f0c1e 70%)}
+.lc{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px 36px;
+  width:360px;max-width:94vw;box-shadow:0 8px 48px rgba(124,95,245,.35);
+  display:flex;flex-direction:column;gap:20px;align-items:center}
+.lc .logo{font-size:2.6rem}
+.lc h1{font-size:1.35rem;font-weight:800;color:var(--a3);text-align:center}
+.lc p{font-size:.82rem;color:var(--muted);text-align:center;line-height:1.7}
+.code-inp{width:100%;padding:15px;border-radius:var(--r);background:var(--surface);
+  border:2px solid var(--border);color:var(--text);font-size:1.5rem;font-weight:800;
+  text-align:center;letter-spacing:.25em;text-transform:uppercase}
+.code-inp:focus{border-color:var(--a1)}
+.code-inp::placeholder{font-size:1rem;font-weight:400;letter-spacing:normal;color:var(--muted)}
+.btn-enter{width:100%;padding:13px;border-radius:var(--r);border:none;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:1rem;font-weight:700}
+.btn-enter:hover{opacity:.88;transform:translateY(-1px)}
+.lerr{color:var(--err);font-size:.83rem;text-align:center;min-height:18px}
+
+/* ── APP ── */
+#app{display:none;flex-direction:column;min-height:100vh}
+#app.on{display:flex}
+
+/* top bar */
+.tb{position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 20px;
+  background:rgba(15,12,30,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.tb-brand{font-size:1rem;font-weight:800;
+  background:linear-gradient(90deg,var(--a3),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tb-user{font-size:.82rem;color:var(--muted)}
+.btn-out{padding:5px 13px;border-radius:8px;background:transparent;border:1px solid var(--border);
+  color:var(--muted);font-size:.78rem}
+.btn-out:hover{border-color:var(--err);color:var(--err)}
+
+/* content */
+.ct{flex:1;overflow-y:auto;padding:22px 18px;max-width:860px;margin:0 auto;width:100%}
+.page{animation:fi .22s ease}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* welcome banner */
+.welcome{background:linear-gradient(135deg,rgba(124,95,245,.2),rgba(91,154,248,.1));
+  border:1px solid rgba(124,95,245,.3);border-radius:var(--r);padding:20px 22px;
+  margin-bottom:22px;display:flex;align-items:center;gap:14px}
+.wav{width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800}
+.wname{font-weight:800;font-size:1.05rem}
+.wgrade{font-size:.8rem;color:var(--muted);margin-top:2px}
+.wmotivation{font-size:.82rem;color:var(--a3);margin-top:4px}
+
+/* day tabs */
+.day-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:20px}
+.dtab{padding:8px 15px;border-radius:20px;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-size:.8rem;font-weight:600}
+.dtab:hover{border-color:var(--a1);color:var(--text)}
+.dtab.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+.dtab.rt.on{background:linear-gradient(135deg,#f59e0b,#f87171)}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.sec-title{font-size:.92rem;font-weight:700;color:var(--a3);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+
+/* subject rows */
+.sub-row{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.sub-row:last-child{border:none;margin-bottom:0;padding-bottom:0}
+.sub-name{font-weight:700;font-size:.86rem;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px}
+@media(max-width:600px){.fg{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.fg{grid-template-columns:1fr}}
+.fl{font-size:.68rem;color:var(--muted);font-weight:600;margin-bottom:3px}
+.fi{padding:9px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);font-size:.85rem;width:100%}
+.fi:focus{border-color:var(--a1)}
+.fi::placeholder{color:var(--muted)}
+
+/* goals */
+.goal-item{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.gn{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0}
+
+/* quality */
+.qbtns{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.qbtn{flex:1;min-width:90px;padding:10px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-size:.84rem;font-weight:600}
+.qbtn.q-great{background:rgba(52,211,153,.15);border-color:var(--ok);color:var(--ok)}
+.qbtn.q-avg{background:rgba(251,191,36,.15);border-color:var(--warn);color:var(--warn)}
+.qbtn.q-weak{background:rgba(248,113,113,.15);border-color:var(--err);color:var(--err)}
+
+/* summary */
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sumbox{flex:1;min-width:140px;padding:16px;border-radius:var(--r);text-align:center;
+  background:linear-gradient(135deg,rgba(124,95,245,.13),rgba(91,154,248,.08));
+  border:1px solid rgba(124,95,245,.22)}
+.sumval{font-size:1.8rem;font-weight:800;
+  background:linear-gradient(135deg,var(--a3),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sumlbl{font-size:.72rem;color:var(--muted);margin-top:3px}
+.save-btn{width:100%;padding:13px;border-radius:var(--r);border:none;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:.97rem;font-weight:700}
+.save-btn:hover{opacity:.88;transform:translateY(-1px)}
+
+/* weekly report */
+.rtable{width:100%;border-collapse:collapse}
+.rtable th,.rtable td{padding:9px 12px;text-align:center;font-size:.82rem;border-bottom:1px solid var(--border)}
+.rtable th{color:var(--muted);font-size:.74rem;font-weight:700}
+.rtable tr:hover td{background:rgba(124,95,245,.05)}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.ct-title{font-size:.85rem;font-weight:700;color:var(--a3);margin-bottom:12px}
+
+/* motivational streaks */
+.streak-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.sday{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:1rem;border:1px solid var(--border);background:var(--surface)}
+.sday.done{background:linear-gradient(135deg,rgba(52,211,153,.25),rgba(91,154,248,.15));border-color:var(--ok)}
+.sday.great-day{background:linear-gradient(135deg,rgba(124,95,245,.3),rgba(91,154,248,.2));border-color:var(--a1)}
+
+/* spinner & loading */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lo{position:fixed;inset:0;background:rgba(15,12,30,.7);z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.lo-t{color:var(--text);font-size:.92rem}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;padding:11px 24px;
+  border-radius:30px;font-weight:600;font-size:.86rem;z-index:9999;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* mobile bottom padding */
+@media(max-width:600px){.ct{padding-bottom:24px}}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login">
+  <div class="lc">
+    <div class="logo">📖</div>
+    <h1>پنل مطالعه روزانه</h1>
+    <p>کد اختصاصی خود را که از استاد دریافت کرده‌اید وارد کنید</p>
+    <input class="code-inp" type="text" id="code-inp" placeholder="کد ۶ حرفی"
+      maxlength="6" autocomplete="off" oninput="this.value=this.value.toUpperCase()"/>
+    <button class="btn-enter" id="enter-btn" onclick="doStudentLogin()">ورود به پنل من</button>
+    <div class="lerr" id="lerr"></div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="tb">
+    <div class="tb-brand">📖 پنل مطالعه</div>
+    <div class="tb-right" style="display:flex;align-items:center;gap:10px">
+      <span class="tb-user" id="tb-user"></span>
+      <button class="btn-out" onclick="doLogout()">خروج</button>
+    </div>
+  </div>
+  <div class="ct" id="ct"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+/* ───────────────────────────────────────────
+   ⚠️  همان آدرس Apps Script را اینجا بگذارید
+─────────────────────────────────────────── */
+const API_URL = 'https://script.google.com/macros/s/AKfycby0_yIb1TkG9bPQU-j6T-5RPAPyRoITSEffdMDoti5WZskcWLFkOEQ-TUbin5cFj9w/exec';
+
+const DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const SUBJECTS=[
+  {key:'bio', name:'زیست',       color:'#34d399'},
+  {key:'phy', name:'فیزیک',      color:'#5b9af8'},
+  {key:'chem',name:'شیمی',       color:'#f59e0b'},
+  {key:'math',name:'ریاضی',      color:'#c084fc'},
+  {key:'geo', name:'زمین‌شناسی', color:'#f87171'},
+];
+const MOTIVATIONS=[
+  '💪 امروز هم یک قدم جلوتر!',
+  '🌟 تلاش تو ارزش داره!',
+  '🚀 هر ساعت مطالعه، آینده‌ات رو روشن‌تر می‌کنه',
+  '🎯 تمرکز کن، می‌تونی!',
+  '📚 هر صفحه‌ای که می‌خونی، فاصله‌ات با موفقیت کمتر میشه',
+  '⚡ بهترین نسخه از خودت رو بساز!'
+];
+
+let me=null;
+let currentDay=0;
+let myLog={};
+let charts={};
+
+/* ── API — JSONP برای حل CORS از فایل محلی ── */
+function api(payload) {
+  return new Promise((resolve) => {
+    const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random()*9999);
+    const url = API_URL + '?data=' + encodeURIComponent(JSON.stringify(payload)) + '&callback=' + cbName;
+    window[cbName] = function(result) {
+      delete window[cbName];
+      document.getElementById('_s_')?.remove();
+      resolve(result);
+    };
+    const s = document.createElement('script');
+    s.id = '_s_';
+    s.src = url;
+    s.onerror = function() {
+      delete window[cbName];
+      s.remove();
+      resolve({ok:false, error:'خطا در اتصال به سرور'});
+    };
+    document.head.appendChild(s);
+  });
+}
+
+/* ── LOADING ── */
+function showLo(msg='در حال بارگذاری...'){
+  let el=document.getElementById('lo-el');
+  if(!el){el=document.createElement('div');el.id='lo-el';el.className='lo';
+    el.innerHTML=`<div class="spinner"></div><div class="lo-t">${msg}</div>`;
+    document.body.appendChild(el);}
+}
+function hideLo(){const el=document.getElementById('lo-el');if(el)el.remove();}
+
+/* ── TOAST ── */
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ── LOGIN ── */
+async function doStudentLogin(){
+  const code=document.getElementById('code-inp').value.trim().toUpperCase();
+  if(code.length<4){document.getElementById('lerr').textContent='کد را کامل وارد کنید';return;}
+  const btn=document.getElementById('enter-btn');
+  btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  try{
+    const r=await api({action:'studentLogin',code});
+    if(r.ok){
+      me=r.student;
+      document.getElementById('login').style.display='none';
+      document.getElementById('app').classList.add('on');
+      document.getElementById('tb-user').textContent=me.name;
+      showLo('در حال بارگذاری اطلاعات...');
+      const lr=await api({action:'getLog',studentId:me.id});
+      if(lr.ok) myLog=lr.data||{};
+      hideLo();
+      renderMain();
+    } else {
+      document.getElementById('lerr').textContent=r.error||'کد اشتباه است';
+    }
+  }catch(e){
+    document.getElementById('lerr').textContent='خطا در اتصال: '+(e.message||e);
+  }
+  btn.innerHTML='ورود به پنل من';btn.disabled=false;
+}
+document.getElementById('code-inp').addEventListener('keydown',e=>{if(e.key==='Enter')doStudentLogin();});
+function doLogout(){
+  me=null;myLog={};
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('login').style.display='flex';
+  document.getElementById('code-inp').value='';
+}
+
+/* ══════════════════════════════
+   MAIN VIEW
+══════════════════════════════ */
+function renderMain(){
+  Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};
+  const ct=document.getElementById('ct');
+  const mot=MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+
+  ct.innerHTML=`<div class="page">
+    <div class="welcome">
+      <div class="wav">${me.name[0]}</div>
+      <div>
+        <div class="wname">${me.name}</div>
+        <div class="wgrade">${me.grade}</div>
+        <div class="wmotivation">${mot}</div>
+      </div>
+    </div>
+
+    <!-- streak week view -->
+    <div class="card" style="margin-bottom:18px">
+      <div class="sec-title">📅 وضعیت هفته</div>
+      <div class="streak-row">
+        ${DAYS.map((d,i)=>{
+          const dd=myLog[i]||{};
+          const hasData=SUBJECTS.some(s=>parseFloat(((dd.subjects||{})[s.key]||{}).hours||0)>0);
+          const q=dd.quality;
+          const cl=q==='great'?'great-day':hasData?'done':'';
+          const em=q==='great'?'⭐':q==='avg'?'✅':q==='weak'?'⚠️':hasData?'✏️':'○';
+          return `<div class="sday ${cl}" title="${d}">${em}</div>`;
+        }).join('')}
+      </div>
+      <div style="font-size:.72rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <span>⭐ عالی</span><span>✅ ثبت شده</span><span>✏️ ناقص</span><span>○ ثبت نشده</span>
+      </div>
+    </div>
+
+    <div class="day-tabs">
+      ${DAYS.map((d,i)=>`<button class="dtab ${i===currentDay?'on':''}" onclick="switchDay(${i})">${d}</button>`).join('')}
+      <button class="dtab rt ${currentDay===7?'on':''}" onclick="switchDay(7)">📊 گزارش من</button>
+    </div>
+    <div id="day-content"></div>
+  </div>`;
+
+  renderDayContent(currentDay);
+}
+
+function switchDay(day){
+  if(currentDay<7) collectAndCache(currentDay);
+  currentDay=day;
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',i===day));
+  renderDayContent(day);
+}
+
+function renderDayContent(day){
+  const dc=document.getElementById('day-content');
+  if(!dc)return;
+  if(day===7){renderMyReport(dc);return;}
+  const data=myLog[day]||{subjects:{},goals:['','',''],quality:'',note:''};
+
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">📖 مطالعه ${DAYS[day]}</div>
+      ${SUBJECTS.map(sub=>{
+        const sd=(data.subjects||{})[sub.key]||{};
+        return `<div class="sub-row">
+          <div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+          <div class="fg">
+            <div><div class="fl">مبحث مطالعه شده</div><input class="fi" id="${sub.key}_topic" placeholder="مثلاً: ژنتیک..." value="${sd.topic||''}"/></div>
+            <div><div class="fl">ساعت مطالعه</div><input class="fi" type="number" id="${sub.key}_hours" min="0" step="0.25" placeholder="0" value="${sd.hours||''}" oninput="updateSum()"/></div>
+            <div><div class="fl">کل تست</div><input class="fi" type="number" id="${sub.key}_total" min="0" placeholder="0" value="${sd.total||''}" oninput="updateSum()"/></div>
+            <div><div class="fl">نزده‌ها</div><input class="fi" type="number" id="${sub.key}_skip" min="0" placeholder="0" value="${sd.skip||''}"/></div>
+            <div><div class="fl">غلط‌ها</div><input class="fi" type="number" id="${sub.key}_wrong" min="0" placeholder="0" value="${sd.wrong||''}"/></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <div class="sec-title">🎯 اهداف امروز</div>
+      ${[0,1,2].map(i=>`<div class="goal-item"><div class="gn">${i+1}</div>
+        <input class="fi" type="text" id="goal_${i}" placeholder="هدف ${i+1}..." value="${((data.goals||['','',''])[i])||''}" style="flex:1"/></div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="sec-title">⭐ ارزیابی کیفیت روزم</div>
+      <div class="qbtns">
+        <button class="qbtn ${data.quality==='great'?'q-great':''}" onclick="selQ('great',this)">😊 عالی</button>
+        <button class="qbtn ${data.quality==='avg'?'q-avg':''}" onclick="selQ('avg',this)">😐 متوسط</button>
+        <button class="qbtn ${data.quality==='weak'?'q-weak':''}" onclick="selQ('weak',this)">😔 ضعیف</button>
+      </div>
+      <textarea class="fi" id="day_note" rows="3" placeholder="امروز چطور پیش رفت؟ چرا؟..." style="resize:vertical">${data.note||''}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📊 خلاصه امروز</div>
+      <div class="sumrow">
+        <div class="sumbox"><div class="sumval" id="sum-h">0</div><div class="sumlbl">ساعت مطالعه</div></div>
+        <div class="sumbox"><div class="sumval" id="sum-t">0</div><div class="sumlbl">تست و تمرین</div></div>
+      </div>
+      <button class="save-btn" onclick="saveMyDay(${day})">💾 ذخیره ${DAYS[day]}</button>
+    </div>`;
+
+  updateSum();
+}
+
+function selQ(q,el){
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('q-great','q-avg','q-weak'));
+  const map={great:'q-great',avg:'q-avg',weak:'q-weak'};
+  el.classList.add(map[q]);
+}
+
+function updateSum(){
+  let h=0,t=0;
+  SUBJECTS.forEach(s=>{
+    h+=parseFloat(document.getElementById(s.key+'_hours')?.value||0)||0;
+    t+=parseInt(document.getElementById(s.key+'_total')?.value||0)||0;
+  });
+  const sh=document.getElementById('sum-h');const st=document.getElementById('sum-t');
+  if(sh)sh.textContent=h.toFixed(1);if(st)st.textContent=t;
+}
+
+function collectDay(day){
+  const subjects={};
+  SUBJECTS.forEach(s=>{
+    subjects[s.key]={
+      topic:document.getElementById(s.key+'_topic')?.value||'',
+      hours:parseFloat(document.getElementById(s.key+'_hours')?.value||0)||0,
+      total:parseInt(document.getElementById(s.key+'_total')?.value||0)||0,
+      skip:parseInt(document.getElementById(s.key+'_skip')?.value||0)||0,
+      wrong:parseInt(document.getElementById(s.key+'_wrong')?.value||0)||0,
+    };
+  });
+  const goals=[0,1,2].map(i=>document.getElementById('goal_'+i)?.value||'');
+  const note=document.getElementById('day_note')?.value||'';
+  const qBtn=document.querySelector('.qbtn.q-great,.qbtn.q-avg,.qbtn.q-weak');
+  let quality='';
+  if(qBtn) quality=qBtn.classList.contains('q-great')?'great':qBtn.classList.contains('q-avg')?'avg':'weak';
+  return {subjects,goals,quality,note};
+}
+
+function collectAndCache(day){
+  try{const d=collectDay(day);myLog[day]=d;}catch(e){}
+}
+
+async function saveMyDay(day){
+  const dayData=collectDay(day);
+  myLog[day]=dayData;
+  showLo('در حال ذخیره...');
+  const r=await api({action:'saveLog',studentId:me.id,dayIndex:day,dayData});
+  hideLo();
+  if(r.ok){toast('اطلاعات '+DAYS[day]+' ذخیره شد ✅');renderMain();}
+  else toast('خطا: '+r.error);
+}
+
+/* ══════════════════════════════
+   MY WEEKLY REPORT
+══════════════════════════════ */
+function renderMyReport(dc){
+  const weekSubs=SUBJECTS.map(sub=>{
+    let h=0,t=0;
+    DAYS.forEach((_,i)=>{const dd=myLog[i]||{};const sd=(dd.subjects||{})[sub.key]||{};h+=parseFloat(sd.hours||0)||0;t+=parseInt(sd.total||0)||0;});
+    return{...sub,hours:h,tests:t};
+  });
+  const dayH=DAYS.map((_,i)=>{const dd=myLog[i]||{};return SUBJECTS.reduce((s,sub)=>s+parseFloat(((dd.subjects||{})[sub.key]||{}).hours||0),0);});
+  const qs=DAYS.map((_,i)=>(myLog[i]||{}).quality||'');
+  const qc={great:qs.filter(q=>q==='great').length,avg:qs.filter(q=>q==='avg').length,weak:qs.filter(q=>q==='weak').length};
+  const totalH=weekSubs.reduce((s,r)=>s+r.hours,0);
+  const totalT=weekSubs.reduce((s,r)=>s+r.tests,0);
+
+  dc.innerHTML=`
+    <div class="sumrow">
+      <div class="sumbox"><div class="sumval">${totalH.toFixed(1)}</div><div class="sumlbl">کل ساعت این هفته</div></div>
+      <div class="sumbox"><div class="sumval">${totalT}</div><div class="sumlbl">کل تست این هفته</div></div>
+      <div class="sumbox"><div class="sumval">${qc.great}</div><div class="sumlbl">روز عالی 😊</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">📋 جدول مطالعه هفتگی</div>
+      <div style="overflow-x:auto"><table class="rtable">
+        <thead><tr><th>درس</th><th>ساعت</th><th>تست</th></tr></thead>
+        <tbody>
+          ${weekSubs.map(s=>`<tr><td><span class="dot" style="background:${s.color};display:inline-block;margin-left:6px;width:7px;height:7px;border-radius:50%"></span>${s.name}</td><td>${s.hours.toFixed(1)}</td><td>${s.tests}</td></tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>
+    <div class="chart-card">
+      <div class="ct-title">📊 ساعت مطالعه در هفته</div>
+      <canvas id="ch-bar"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="ct-title">📚 توزیع مطالعه بین دروس</div>
+      <canvas id="ch-pie"></canvas>
+    </div>`;
+
+  setTimeout(()=>{
+    charts['bar']=new Chart(document.getElementById('ch-bar').getContext('2d'),{
+      type:'bar',data:{labels:DAYS,datasets:[{label:'ساعت',data:dayH,backgroundColor:dayH.map((_,i)=>`hsla(${245+i*14},75%,65%,.82)`),borderRadius:7}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}},y:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}}}}
+    });
+    charts['pie']=new Chart(document.getElementById('ch-pie').getContext('2d'),{
+      type:'doughnut',
+      data:{labels:weekSubs.map(s=>s.name),datasets:[{data:weekSubs.map(s=>s.hours),backgroundColor:weekSubs.map(s=>s.color),borderWidth:0,hoverOffset:8}]},
+      options:{responsive:true,plugins:{legend:{labels:{color:'#e8e2ff',font:{family:'Vazirmatn'},padding:12}}}}
+    });
+  },100);
+}
+</script>
+</body>
+</html>
